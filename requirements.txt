@@ -1,0 +1,12 @@
+# 혐오의 지도 (1~7일차 파이프라인) 실행 의존성 — Python 3.11 (Apple Silicon arm64)
+polars>=1.0
+duckdb>=1.0
+pyarrow>=15.0
+matplotlib>=3.8
+wordcloud>=1.9
+numpy>=1.26
+
+# (선택) 05_local_llm.py의 임베딩 군집화 코드(주석)를 쓸 경우
+# sentence-transformers>=3.0
+
+# 로컬 LLM 추론은 별도 설치: Ollama (https://ollama.com) + `ollama pull qwen2.5:3b`
