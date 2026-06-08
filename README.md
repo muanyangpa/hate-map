@@ -37,6 +37,7 @@ python 02_aggregate.py    # 전수 집계 → 범주 분포 / 라벨 개수 / �
 python 03_keywords.py     # TF-IDF 변별 키워드 + 범주별 대표 샘플 64건 추출
 python 04_visualize.py    # 시각화 4종 → outputs/fig1~4.png
 python 05_local_llm.py    # 로컬 LLM 범주별 쟁점 요약(주요 표적·반복 프레임·핵심 쟁점) + 캐싱
+streamlit run app.py      # 8~10일차: 인터랙티브 대시보드(개요·동시출현·키워드·워드클라우드·LLM요약)
 ```
 
 ## 주요 결과
@@ -59,6 +60,7 @@ python 05_local_llm.py    # 로컬 LLM 범주별 쟁점 요약(주요 표적·�
 | `outputs/llm_input_samples.json` | 범주별 대표 샘플 64건 (LLM 입력) |
 | `outputs/llm_issue_summary.json` | 범주별 LLM 쟁점 요약 |
 | `outputs/fig1~4.png` | 분포 막대 · 동시출현 히트맵 · 네트워크 · 워드클라우드 |
+| `app.py` | Streamlit 인터랙티브 대시보드 (5개 뷰, `outputs/` 결과를 읽어 시각화) |
 
 ## macOS 참고
 
