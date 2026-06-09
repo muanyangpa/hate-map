@@ -1,13 +1,9 @@
 """1~4일차: K-MHaS 전량 적재 + 정제 (Polars)"""
 import polars as pl
-from pathlib import Path
+from common import DATA, LABELS_KR
 
-BASE = Path(__file__).resolve().parent
-RAW = BASE / "data" / "K-MHaS" / "data"
-OUT = BASE / "data"
-
-LABELS_KR = {0:"출신차별",1:"외모차별",2:"정치성향차별",3:"혐오욕설",
-             4:"연령차별",5:"성차별",6:"인종차별",7:"종교차별",8:"비혐오"}
+RAW = DATA / "K-MHaS" / "data"
+OUT = DATA
 
 # 1) 3개 split 전량 적재 → 하나로 결합
 frames = []

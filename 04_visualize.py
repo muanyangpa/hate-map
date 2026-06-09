@@ -1,22 +1,17 @@
 """전수 집계 결과 시각화 (8일차 대시보드 기반 프로토타입)"""
-import json, math
+import math
 import polars as pl
 import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib import font_manager as fm
 from wordcloud import WordCloud
-from pathlib import Path
+from common import OUT, FONT, RED, DARK, setup_korean_font, load_json
 
-FONT="/System/Library/Fonts/Supplemental/AppleGothic.ttf"
-fm.fontManager.addfont(FONT)
-plt.rcParams["font.family"]=fm.FontProperties(fname=FONT).get_name()
-plt.rcParams["axes.unicode_minus"]=False
-OUT=Path(__file__).resolve().parent/"outputs"
+setup_korean_font()
 
 # 1) 범주별 분포 막대
 cd=pl.read_csv(OUT/"category_distribution.csv")
 fig,ax=plt.subplots(figsize=(9,4.5))
-bars=ax.barh(cd["categories_kr"][::-1], cd["건수"][::-1], color="#c0392b")
+bars=ax.barh(cd["categories_kr"][::-1], cd["건수"][::-1], color=RED)
 ax.set_title("범주별 혐오 표현 분포 (K-MHaS 전수 108,851건)", fontsize=13, fontweight="bold")
 ax.set_xlabel("라벨 부여 건수")
 for b,v in zip(bars, cd["건수"][::-1]):
@@ -24,7 +19,7 @@ for b,v in zip(bars, cd["건수"][::-1]):
 plt.tight_layout(); plt.savefig(OUT/"fig1_distribution.png", dpi=130); plt.close()
 
 # 2) 동시출현 히트맵
-m=json.load(open(OUT/"cooccurrence_matrix.json")); cats=m["cats"]; M=m["matrix"]
+m=load_json(OUT/"cooccurrence_matrix.json"); cats=m["cats"]; M=m["matrix"]
 import numpy as np
 arr=np.array([[M[a][b] for b in cats] for a in cats])
 fig,ax=plt.subplots(figsize=(7,6))
@@ -48,20 +43,20 @@ mx=co["건수"].max()
 for r in co.iter_rows(named=True):
     if r["건수"]<300: continue
     x1,y1=pos[r["cat_a"]]; x2,y2=pos[r["cat_b"]]
-    ax.plot([x1,x2],[y1,y2], color="#c0392b", alpha=0.25+0.55*r["건수"]/mx,
+    ax.plot([x1,x2],[y1,y2], color=RED, alpha=0.25+0.55*r["건수"]/mx,
             linewidth=0.5+4*r["건수"]/mx, zorder=1)
 cat_tot={c:0 for c in cats}
 for r in co.iter_rows(named=True):
     cat_tot[r["cat_a"]]+=r["건수"]; cat_tot[r["cat_b"]]+=r["건수"]
 for c,(x,y) in pos.items():
-    ax.scatter([x],[y], s=300+cat_tot[c]/20, color="#34495e", zorder=2)
+    ax.scatter([x],[y], s=300+cat_tot[c]/20, color=DARK, zorder=2)
     ax.text(x*1.18,y*1.18,c,ha="center",va="center",fontsize=10,fontweight="bold")
 ax.set_xlim(-1.5,1.5); ax.set_ylim(-1.5,1.5)
 ax.set_title("범주 동시출현 네트워크 (≥300건)", fontsize=13, fontweight="bold")
 plt.tight_layout(); plt.savefig(OUT/"fig3_network.png", dpi=130); plt.close()
 
 # 4) 워드클라우드 (대표 4범주)
-wc=json.load(open(OUT/"wordcloud.json"))
+wc=load_json(OUT/"wordcloud.json")
 pick=["정치성향차별","연령차별","출신차별","외모차별"]
 fig,axes=plt.subplots(2,2,figsize=(11,7))
 for ax,c in zip(axes.flat,pick):

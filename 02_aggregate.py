@@ -1,14 +1,10 @@
 """5~7일차: 전수 집계 (DuckDB + Polars)"""
-import polars as pl, duckdb, json
-from pathlib import Path
+import polars as pl, duckdb
 from itertools import combinations
 from collections import Counter
+from common import DATA, OUT, CATS, dump_json
 
-BASE = Path(__file__).resolve().parent
-DATA = BASE / "data"
-OUT  = BASE / "outputs"
 df = pl.read_parquet(DATA/"kmhas_clean.parquet")
-CATS = ["정치성향차별","혐오욕설","외모차별","연령차별","성차별","출신차별","인종차별","종교차별"]
 
 con = duckdb.connect()
 con.execute(f"CREATE VIEW c AS SELECT * FROM read_parquet('{DATA}/kmhas_clean.parquet')")
@@ -55,6 +51,6 @@ pl.DataFrame(co_rows, schema=["cat_a","cat_b","건수"], orient="row").write_csv
 matrix = {c:{d:0 for d in CATS} for c in CATS}
 for (a,b),n in co.items():
     matrix[a][b]=n; matrix[b][a]=n
-json.dump({"cats":CATS,"matrix":matrix}, open(OUT/"cooccurrence_matrix.json","w"), ensure_ascii=False)
+dump_json({"cats":CATS,"matrix":matrix}, OUT/"cooccurrence_matrix.json")
 
 print("\n[저장 완료] outputs/*.csv, cooccurrence_matrix.json")
