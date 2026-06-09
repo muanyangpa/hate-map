@@ -7,6 +7,11 @@ outputs/llm_cache.json
 # 이전 샌드박스 백업
 outputs_sandbox_backup/
 
+# 보고서 산출물 (build_result_report.py 생성기로 재생성, git에는 생성기만 유지)
+결과보고서.docx
+결과보고서.hwp
+~$*.docx
+
 # Python
 .venv/
 __pycache__/

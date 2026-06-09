@@ -13,7 +13,7 @@ plotly>=5.18
 # 06_classify.py 다중라벨 분류 베이스라인 + F1 평가
 scikit-learn>=1.4
 
-# (선택) 05_local_llm.py의 임베딩 군집화 코드(주석)를 쓸 경우
-# sentence-transformers>=3.0
+# 07_subtopics.py 임베딩 군집화(ko-sroberta) — 범주 내 하위 쟁점 분할
+sentence-transformers>=3.0
 
 # 로컬 LLM 추론은 별도 설치: Ollama (https://ollama.com) + `ollama pull qwen2.5:3b`

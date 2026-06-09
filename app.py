@@ -62,10 +62,11 @@ def load():
     wc = load_json(OUT / "wordcloud.json")
     summ = load_json(OUT / "llm_issue_summary.json") if (OUT / "llm_issue_summary.json").exists() else {}
     clf = load_json(OUT / "classification_report.json") if (OUT / "classification_report.json").exists() else {}
-    return cd, nl, co, mat, kw, wc, summ, clf
+    sub = load_json(OUT / "subtopics.json") if (OUT / "subtopics.json").exists() else {}
+    return cd, nl, co, mat, kw, wc, summ, clf, sub
 
 
-cd, nl, co, mat, kw, wc, summ, clf = load()
+cd, nl, co, mat, kw, wc, summ, clf, sub = load()
 cats = cd["categories_kr"].to_list()          # 분포 내림차순 정렬된 범주
 total_docs = int(nl["건수"].sum())
 multi = int(nl.filter(pl.col("n_labels") >= 2)["건수"].sum())
@@ -136,6 +137,34 @@ def wordcloud_view():
 
 
 @st.fragment
+def subtopic_view():
+    with st.container(border=True):
+        st.subheader("범주 내 하위 쟁점 (ko-sroberta 임베딩 + KMeans 군집)")
+        if not sub:
+            st.warning("outputs/subtopics.json 이 없습니다. `python 07_subtopics.py` 실행 후 새로고침하세요.")
+            return
+        sel = st.selectbox("범주 선택", list(sub.keys()), key="sub")
+        item = sub[sel]; pts = item["points"]
+        palette = ["#c0392b", "#2980b9", "#27ae60", "#f39c12", "#8e44ad"]
+        fig = go.Figure()
+        for c in range(item["k"]):
+            xs = [pts["x"][i] for i in range(len(pts["x"])) if pts["cluster"][i] == c]
+            ys = [pts["y"][i] for i in range(len(pts["y"])) if pts["cluster"][i] == c]
+            fig.add_scatter(x=xs, y=ys, mode="markers", name=f"군집 {c}",
+                            marker=dict(size=6, color=palette[c % len(palette)], opacity=0.6))
+        fig.update_layout(height=400, margin=dict(l=10, r=10, t=10, b=10),
+                          legend=dict(orientation="h", y=1.1),
+                          xaxis_title="임베딩 2D-1", yaxis_title="임베딩 2D-2")
+        show(fig)
+        for cl in item["clusters"]:
+            st.markdown(f"**군집 {cl['id']} · {cl['size']}건** — 키워드: {', '.join(cl['keywords']) or '—'}")
+            for ex in cl["examples"]:
+                st.markdown(f"> {ex}")
+        st.caption("범주 내부를 의미 임베딩으로 군집화해, 단일 라벨로는 드러나지 않는 하위 쟁점을 자동 분할한 "
+                   "결과다. 표본은 연구·교육 목적으로만 인용한다.")
+
+
+@st.fragment
 def classify_view():
     with st.container(border=True):
         st.subheader("다중라벨 분류 베이스라인 성능 (TF-IDF + 로지스틱회귀)")
@@ -184,8 +213,8 @@ def llm_view():
         st.caption("자연어 해석 + 표적 집단·반복 표현·프레임·핵심 쟁점 근거. 표본 수작업 대조로 타당성 검증.")
 
 
-tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs(
-    ["개요", "범주 동시출현", "변별 키워드", "워드클라우드", "LLM 심층요약", "분류 성능"])
+tab1, tab2, tab3, tab4, tab5, tab6, tab7 = st.tabs(
+    ["개요", "범주 동시출현", "변별 키워드", "워드클라우드", "LLM 심층요약", "분류 성능", "하위 쟁점"])
 
 # ── 개요 ──────────────────────────────────────────────
 with tab1:
@@ -243,6 +272,10 @@ with tab5:
 # ── 분류 성능 ─────────────────────────────────────────
 with tab6:
     classify_view()
+
+# ── 하위 쟁점(군집) ───────────────────────────────────
+with tab7:
+    subtopic_view()
 
 st.divider()
 st.caption("⚠️ 연구·교육 및 혐오 표현 모더레이션 목적의 분석 결과물. "
