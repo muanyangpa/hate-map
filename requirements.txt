@@ -10,6 +10,9 @@ numpy>=1.26
 streamlit>=1.30
 plotly>=5.18
 
+# 06_classify.py 다중라벨 분류 베이스라인 + F1 평가
+scikit-learn>=1.4
+
 # (선택) 05_local_llm.py의 임베딩 군집화 코드(주석)를 쓸 경우
 # sentence-transformers>=3.0
 

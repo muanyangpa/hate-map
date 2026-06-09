@@ -61,10 +61,11 @@ def load():
     kw = load_json(OUT / "distinctive_keywords.json")
     wc = load_json(OUT / "wordcloud.json")
     summ = load_json(OUT / "llm_issue_summary.json") if (OUT / "llm_issue_summary.json").exists() else {}
-    return cd, nl, co, mat, kw, wc, summ
+    clf = load_json(OUT / "classification_report.json") if (OUT / "classification_report.json").exists() else {}
+    return cd, nl, co, mat, kw, wc, summ, clf
 
 
-cd, nl, co, mat, kw, wc, summ = load()
+cd, nl, co, mat, kw, wc, summ, clf = load()
 cats = cd["categories_kr"].to_list()          # 분포 내림차순 정렬된 범주
 total_docs = int(nl["건수"].sum())
 multi = int(nl.filter(pl.col("n_labels") >= 2)["건수"].sum())
@@ -135,6 +136,31 @@ def wordcloud_view():
 
 
 @st.fragment
+def classify_view():
+    with st.container(border=True):
+        st.subheader("다중라벨 분류 베이스라인 성능 (TF-IDF + 로지스틱회귀)")
+        if not clf:
+            st.warning("outputs/classification_report.json 이 없습니다. `python 06_classify.py` 실행 후 새로고침하세요.")
+            return
+        m1, m2, m3 = st.columns(3)
+        m1.metric("micro-F1", f"{clf['micro_f1']:.3f}")
+        m2.metric("macro-F1", f"{clf['macro_f1']:.3f}")
+        m3.metric("test 평가 건수", f"{clf['n_test']:,}건")
+        pc = clf["per_category"]
+        names = list(pc.keys())                      # support 내림차순(저장 순서)
+        fig = go.Figure()
+        fig.add_bar(x=names, y=[pc[c]["f1"] for c in names], marker_color=RED, name="F1")
+        fig.add_bar(x=names, y=[pc[c]["precision"] for c in names], marker_color="#7f8c8d", name="정밀도")
+        fig.add_bar(x=names, y=[pc[c]["recall"] for c in names], marker_color=DARK, name="재현율")
+        fig.update_layout(height=420, barmode="group", margin=dict(l=10, r=10, t=10, b=10),
+                          yaxis_title="점수", legend=dict(orientation="h", y=1.08))
+        show(fig)
+        st.caption(f"공식 train({clf['n_train']:,})/test 분할로 학습·평가. 데이터가 많은 범주는 F1이 높고, "
+                   "소수 범주(인종차별 등)는 클래스 불균형으로 F1이 낮다 — 라벨만으로는 보이지 않는 "
+                   "‘표현으로 범주를 맞히는 난이도’를 정량화한 결과다.")
+
+
+@st.fragment
 def llm_view():
     with st.container(border=True):
         st.subheader("로컬 LLM(Qwen2.5 3B) 범주별 쟁점 요약")
@@ -158,8 +184,8 @@ def llm_view():
         st.caption("자연어 해석 + 표적 집단·반복 표현·프레임·핵심 쟁점 근거. 표본 수작업 대조로 타당성 검증.")
 
 
-tab1, tab2, tab3, tab4, tab5 = st.tabs(
-    ["개요", "범주 동시출현", "변별 키워드", "워드클라우드", "LLM 심층요약"])
+tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs(
+    ["개요", "범주 동시출현", "변별 키워드", "워드클라우드", "LLM 심층요약", "분류 성능"])
 
 # ── 개요 ──────────────────────────────────────────────
 with tab1:
@@ -213,6 +239,10 @@ with tab4:
 # ── LLM 심층요약 ──────────────────────────────────────
 with tab5:
     llm_view()
+
+# ── 분류 성능 ─────────────────────────────────────────
+with tab6:
+    classify_view()
 
 st.divider()
 st.caption("⚠️ 연구·교육 및 혐오 표현 모더레이션 목적의 분석 결과물. "

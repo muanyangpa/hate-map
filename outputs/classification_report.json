@@ -1,0 +1,57 @@
+{
+ "model": "TF-IDF(char 2-4) + OneVsRest LogisticRegression(class_weight=balanced)",
+ "n_train": 78560,
+ "n_test": 21621,
+ "per_category": {
+  "혐오욕설": {
+   "precision": 0.817,
+   "recall": 0.831,
+   "f1": 0.824,
+   "support": 3109
+  },
+  "정치성향차별": {
+   "precision": 0.736,
+   "recall": 0.846,
+   "f1": 0.787,
+   "support": 2414
+  },
+  "출신차별": {
+   "precision": 0.666,
+   "recall": 0.817,
+   "f1": 0.734,
+   "support": 2127
+  },
+  "외모차별": {
+   "precision": 0.663,
+   "recall": 0.818,
+   "f1": 0.732,
+   "support": 1700
+  },
+  "성차별": {
+   "precision": 0.582,
+   "recall": 0.81,
+   "f1": 0.677,
+   "support": 1518
+  },
+  "연령차별": {
+   "precision": 0.699,
+   "recall": 0.87,
+   "f1": 0.775,
+   "support": 1434
+  },
+  "종교차별": {
+   "precision": 0.639,
+   "recall": 0.912,
+   "f1": 0.751,
+   "support": 489
+  },
+  "인종차별": {
+   "precision": 0.31,
+   "recall": 0.466,
+   "f1": 0.372,
+   "support": 58
+  }
+ },
+ "micro_f1": 0.76,
+ "macro_f1": 0.707
+}
